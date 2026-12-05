@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HelloWorld 问候助手 — 输入一个名字，送出一句问候</title>
+  <meta name="description" content="HelloWorld 问候助手：输入称呼，选择中文或英文，一键生成并复制问候语。本地生成，不上传保存。" />
+  <style>
+    :root {
+      --primary: #2457e6;
+      --primary-hover: #1e47c4;
+      --primary-light: #eaf1fe;
+      --ink: #0f1f3d;
+      --ink-2: #33445f;
+      --muted: #5b6b85;
+      --bg: #f5f7fc;
+      --card: #ffffff;
+      --line: #e6ecf5;
+      --teal: #0f766e;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(20, 45, 100, 0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; scroll-margin-top: 84px; }
+    h1, h2, h3 { line-height: 1.25; }
+    a { color: inherit; text-decoration: none; }
+    .eyebrow {
+      display: inline-block; color: var(--primary); font-weight: 600;
+      font-size: 14px; letter-spacing: 0.04em; margin-bottom: 12px;
+    }
+    .section-title { font-size: 30px; font-weight: 700; margin-bottom: 12px; }
+    .section-sub { color: var(--muted); max-width: 640px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; border: none; cursor: pointer; font-size: 15px; font-weight: 600;
+      border-radius: 12px; padding: 12px 22px; transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #fff; color: var(--primary); border: 1px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--primary); }
+    .btn-lg { padding: 14px 28px; font-size: 16px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--primary);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--ink-2); font-size: 15px; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta { display: flex; gap: 10px; }
+    .hero { padding: 80px 0 64px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+    }
+    .hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 20px; }
+    .hero h1 .accent { color: var(--primary); }
+    .hero p.lead { color: var(--muted); font-size: 17px; margin-bottom: 28px; max-width: 460px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 28px; border: 1px solid var(--line);
+    }
+    .hero-card .card-label { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .preview-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .preview-row .name { font-size: 16px; font-weight: 600; }
+    .preview-row .lang {
+      font-size: 13px; color: var(--primary); background: var(--primary-light);
+      border-radius: 8px; padding: 4px 10px;
+    }
+    .preview-result { font-size: 20px; font-weight: 700; color: var(--teal); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 26px; box-shadow: 0 2px 10px rgba(20, 45, 100, 0.04);
+    }
+    .card h3 { font-size: 18px; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 15px; }
+    .card .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 10px; background: var(--primary-light);
+      color: var(--primary); font-weight: 700; margin-bottom: 14px;
+    }
+    .map-grid { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 18px; align-items: stretch; }
+    .map-col-head { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+    .map-col-head.feat { color: var(--primary); }
+    .map-col-head.benefit { color: var(--teal); }
+    .map-row { display: contents; }
+    .map-item {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 20px; font-size: 15px; display: flex; align-items: center;
+    }
+    .map-item.benefit-item { background: #f0faf8; border-color: #d7efec; }
+    .map-arrow {
+      display: flex; align-items: center; justify-content: center; color: var(--primary);
+      font-size: 20px;
+    }
+    .demo-wrap {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow); padding: 32px; max-width: 760px; margin: 0 auto;
+    }
+    .demo-title { font-size: 20px; font-weight: 700; margin-bottom: 22px; }
+    .demo-form {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;
+    }
+    .field input {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px;
+      font-size: 15px; font-family: inherit; background: var(--bg); color: var(--ink);
+    }
+    .field input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .segmented {
+      display: inline-flex; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 12px; padding: 4px; gap: 4px;
+    }
+    .segmented button {
+      border: none; background: transparent; cursor: pointer; font-size: 14px; font-weight: 600;
+      color: var(--muted); padding: 8px 16px; border-radius: 9px; font-family: inherit;
+    }
+    .segmented button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(20,45,100,.12); }
+    .demo-result {
+      margin-top: 24px; background: var(--bg); border-radius: 14px; padding: 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .demo-result .result-label { color: var(--muted); font-size: 15px; margin-bottom: 4px; }
+    .demo-result .result-text { font-size: 22px; font-weight: 700; color: var(--teal); }
+    .demo-result .result-text.placeholder { color: var(--muted); font-weight: 500; font-size: 16px; }
+    .demo-actions { display: flex; align-items: center; gap: 12px; }
+    .copy-status { font-size: 14px; color: var(--teal); min-width: 96px; }
+    .demo-note { margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .price-card { text-align: left; }
+    .price-card.featured { border-color: var(--primary); background: linear-gradient(180deg, #f7faff, #fff); }
+    .price-name { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .price-amount { font-size: 34px; font-weight: 800; margin-bottom: 12px; }
+    .price-amount small { font-size: 15px; color: var(--muted); font-weight: 500; }
+    .price-card ul { list-style: none; margin-top: 14px; }
+    .price-card li { padding: 7px 0; color: var(--ink-2); font-size: 15px; }
+    .price-card li::before { content: "✓"; color: var(--primary); margin-right: 8px; font-weight: 700; }
+    .price-card.plan-todo li::before { content: "·"; color: var(--muted); }
+    .cta-band {
+      background: var(--primary); border-radius: 24px; padding: 48px 36px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      color: #fff;
+    }
+    .cta-band h2 { font-size: 26px; margin-bottom: 8px; }
+    .cta-band p { opacity: 0.85; }
+    .cta-band .btn-white { background: #fff; color: var(--primary); }
+    .faq-item {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; background: none; border: none; cursor: pointer; padding: 20px 22px;
+      font-size: 16px; font-weight: 600; color: var(--ink); text-align: left; font-family: inherit;
+    }
+    .faq-q .chev { transition: transform 0.2s ease; color: var(--primary); }
+    .faq-item.open .chev { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+    .faq-a p { padding: 0 22px 20px; color: var(--muted); font-size: 15px; }
+    .contact-box {
+      background: var(--primary-light); border-radius: var(--radius); padding: 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    }
+    .contact-box h3 { margin-bottom: 6px; }
+    .contact-box p { color: var(--muted); font-size: 15px; }
+    footer { border-top: 1px solid var(--line); padding: 36px 0; margin-top: 24px; }
+    .footer-grid { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); font-size: 14px; }
+    .footer-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .map-grid { grid-template-columns: 1fr; gap: 12px; }
+      .map-arrow { transform: rotate(90deg); }
+      .demo-form { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 32px; }
+      section { padding: 52px 0; }
+    }
+    @media (max-width: 480px) {
+      .container { padding: 0 18px; }
+      .hero { padding: 48px 0 40px; }
+      .hero h1 { font-size: 28px; }
+      .section-title { font-size: 24px; }
+      .demo-wrap { padding: 22px; }
+      .cta-band { padding: 32px 22px; }
+      .demo-result { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">H</span>
+        <span>HelloWorld</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#demo">演示</a>
+        <a href="#pricing">方案</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary" href="#demo">立即体验</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">HelloWorld · 问候助手</span>
+        <h1>输入一个名字，<br />送出一句<span class="accent">问候</span></h1>
+        <p class="lead">选择中文或英文，生成后直接复制。无需安装、无需注册，打开页面就能用。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#demo">立即体验</a>
+          <a class="btn btn-ghost btn-lg" href="#pricing">了解方案</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="card-label">演示预览</div>
+        <div class="preview-row">
+          <span class="name">小明</span>
+          <span class="lang">中文 / EN</span>
+        </div>
+        <div class="preview-result">你好，小明！</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <span class="eyebrow">Benefits + Features</span>
+      <h2 class="section-title">同一能力，两种表达</h2>
+      <p class="section-sub">功能讲产品有什么，优势讲这项能力带来的具体方便。</p>
+      <div class="map-grid" style="margin-top: 32px;">
+        <div>
+          <div class="map-col-head feat">Features · 产品有什么</div>
+          <div class="map-row">
+            <div class="map-item">输入称呼</div>
+            <div class="map-arrow">→</div>
+            <div class="map-item benefit-item">一句问候有了具体对象</div>
+          </div>
+          <div class="map-row" style="margin-top: 14px;">
+            <div class="map-item">中文 / 英文切换</div>
+            <div class="map-arrow">→</div>
+            <div class="map-item benefit-item">按交流场景选择表达</div>
+          </div>
+          <div class="map-row" style="margin-top: 14px;">
+            <div class="map-item">复制生成结果</div>
+            <div class="map-arrow">→</div>
+            <div class="map-item benefit-item">不用重新手打一遍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top: 0;">
+    <div class="container">
+      <div class="grid-3">
+        <div class="card">
+          <span class="num">1</span>
+          <h3>输入称呼</h3>
+          <p>在演示区填入对方的名字或称呼，例如「小明」。</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3>选择语言</h3>
+          <p>在「中文 / English」之间切换，匹配当前交流场景。</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3>生成并复制</h3>
+          <p>点击生成得到问候语，一键复制后即可粘贴使用。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" style="padding-top: 0;">
+    <div class="container">
+      <div class="demo-wrap">
+        <div class="demo-title">Hello World · 问候生成器</div>
+        <div class="demo-form">
+          <div class="field">
+            <input id="nameInput" type="text" placeholder="请输入称呼，如：小明" maxlength="30" />
+          </div>
+          <div class="segmented" role="group" aria-label="语言切换">
+            <button type="button" id="langZh" class="active">中文</button>
+            <button type="button" id="langEn">English</button>
+          </div>
+          <button type="button" id="generateBtn" class="btn btn-primary">生成</button>
+        </div>
+        <div class="demo-result">
+          <div>
+            <div class="result-label">结果</div>
+            <div class="result-text placeholder" id="resultText">生成后这里会显示问候语</div>
+          </div>
+          <div class="demo-actions">
+            <span class="copy-status" id="copyStatus"></span>
+            <button type="button" id="copyBtn" class="btn btn-ghost">复制</button>
+          </div>
+        </div>
+        <p class="demo-note">所有内容仅在你的浏览器本地生成，不会上传或保存输入。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust" style="padding-top: 0;">
+    <div class="container">
+      <div class="grid-3">
+        <div class="card">
+          <h3>使用说明</h3>
+          <p>打开页面即可使用，无需下载、安装或注册账号；手机与桌面浏览器均可操作。</p>
+        </div>
+        <div class="card">
+          <h3>真实反馈</h3>
+          <p>暂未收集真实用户评价，后续补充。本页面不展示未经授权的客户背书与认证标识。</p>
+        </div>
+        <div class="card">
+          <h3>隐私说明</h3>
+          <p>输入的称呼只留在当前页面用于生成问候，不上传到服务器；关闭页面后即清除。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="padding-top: 0;">
+    <div class="container">
+      <span class="eyebrow">Pricing</span>
+      <h2 class="section-title">方案与档位</h2>
+      <p class="section-sub">以下为教学演示方案，不是实际售卖产品。</p>
+      <div class="grid-3" style="margin-top: 32px; grid-template-columns: repeat(2, 1fr);">
+        <div class="card price-card featured">
+          <div class="price-name">基础体验</div>
+          <div class="price-amount">¥0 <small>免费使用</small></div>
+          <ul>
+            <li>输入称呼生成问候</li>
+            <li>中文 / 英文双语切换</li>
+            <li>一键复制生成结果</li>
+          </ul>
+        </div>
+        <div class="card price-card plan-todo">
+          <div class="price-name">进阶功能</div>
+          <div class="price-amount">规划中</div>
+          <ul>
+            <li>更多问候场景与语气</li>
+            <li>个性化模板定制</li>
+            <li>尚未开放，敬请期待</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top: 0;">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>试一试：给自己生成一句问候</h2>
+          <p>输入称呼、选择语言，几秒钟就能拿到可复制的问候语。</p>
+        </div>
+        <a class="btn btn-white btn-lg" href="#demo">现在试试</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top: 0;">
+    <div class="container" style="max-width: 820px;">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="section-title">常见问题</h2>
+      <div style="margin-top: 28px;">
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>需要安装或注册吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><p>不需要。打开页面即可使用，无需下载安装，也不需要注册账号。</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>手机上能用吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><p>可以。页面自适应手机与桌面浏览器，在窄屏下可正常浏览、输入、切换语言与复制结果。</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>我输入的名字会被保存吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><p>不会。问候在你的浏览器本地生成，不会上传到服务器；关闭页面后，输入内容即被清除。</p></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>生成后可以修改语言吗？</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="faq-a"><p>可以。在演示区切换「中文 / English」，已经生成的问候会随所选语言自动更新。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-top: 0;">
+    <div class="container">
+      <div class="contact-box">
+        <div>
+          <h3>联系反馈</h3>
+          <p>本项目为课程演示作品，如需反馈问题或提出建议，请通过课堂渠道提交。</p>
+        </div>
+        <a class="btn btn-primary" href="#faq">查看常见问题</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <a class="brand" href="#top">
+          <span class="brand-mark">H</span>
+          <span>HelloWorld</span>
+        </a>
+        <nav class="footer-links">
+          <a href="#features">功能</a>
+          <a href="#demo">演示</a>
+          <a href="#pricing">方案</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <p class="footer-note">© 2026 HelloWorld 问候助手 · SaaS 落地页实训教学示例，不提供真实售卖服务。页面内容仅在本地浏览器生成与展示。</p>
+    </div>
+  </footer>
+
+  <script>
+    var state = { lang: 'zh', lastGreeting: '', hasGenerated: false };
+    var nameInput = document.getElementById('nameInput');
+    var resultText = document.getElementById('resultText');
+    var copyBtn = document.getElementById('copyBtn');
+    var copyStatus = document.getElementById('copyStatus');
+    var langZhBtn = document.getElementById('langZh');
+    var langEnBtn = document.getElementById('langEn');
+    var generateBtn = document.getElementById('generateBtn');
+
+    function buildGreeting(name, lang) {
+      var trimmed = name.trim();
+      var display = trimmed === '' ? (lang === 'zh' ? '朋友' : 'friend') : trimmed;
+      return lang === 'zh' ? '你好，' + display + '！' : 'Hello, ' + display + '!';
+    }
+
+    function renderResult() {
+      if (!state.hasGenerated) return;
+      resultText.textContent = state.lastGreeting;
+      resultText.classList.remove('placeholder');
+    }
+
+    function generate() {
+      state.lastGreeting = buildGreeting(nameInput.value, state.lang);
+      state.hasGenerated = true;
+      copyStatus.textContent = '';
+      renderResult();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      langZhBtn.classList.toggle('active', lang === 'zh');
+      langEnBtn.classList.toggle('active', lang === 'en');
+      if (state.hasGenerated) {
+        state.lastGreeting = buildGreeting(nameInput.value, lang);
+        renderResult();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    function copyResult() {
+      if (!state.hasGenerated) {
+        copyStatus.textContent = '请先生成问候';
+        return;
+      }
+      var text = state.lastGreeting;
+      copyStatus.textContent = '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          copyStatus.textContent = '已复制 ✓';
+        }).catch(function () {
+          if (fallbackCopy(text)) {
+            copyStatus.textContent = '已复制 ✓';
+          } else {
+            copyStatus.textContent = '复制失败，请手动选中结果文字复制';
+          }
+        });
+      } else {
+        if (fallbackCopy(text)) {
+          copyStatus.textContent = '已复制 ✓';
+        } else {
+          copyStatus.textContent = '复制失败，请手动选中结果文字复制';
+        }
+      }
+    }
+
+    generateBtn.addEventListener('click', generate);
+    langZhBtn.addEventListener('click', function () { setLang('zh'); });
+    langEnBtn.addEventListener('click', function () { setLang('en'); });
+    copyBtn.addEventListener('click', copyResult);
+    nameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') generate();
+    });
+
+    var faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(function (item) {
+      var q = item.querySelector('.faq-q');
+      var a = item.querySelector('.faq-a');
+      q.addEventListener('click', function () {
+        var isOpen = item.classList.contains('open');
+        faqItems.forEach(function (other) {
+          other.classList.remove('open');
+          other.querySelector('.faq-a').style.maxHeight = null;
+        });
+        if (!isOpen) {
+          item.classList.add('open');
+          a.style.maxHeight = a.scrollHeight + 'px';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
